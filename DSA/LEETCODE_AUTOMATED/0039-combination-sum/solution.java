@@ -1,23 +1,21 @@
 class Solution {
-    List<List<Integer>> res = new ArrayList<>();
-
-    public void helper(int[] candidates, int target, ArrayList<Integer> curList, int curSum, int i) {
-        if(curSum >target || i == candidates.length) return;
-        if(curSum == target){
-            res.add(new ArrayList<>(curList));
+    List<List<Integer>> res;
+    public void backtrack(int[] nums, List<Integer> cur, int curSum, int target, int i){
+        if(i < 0) return;
+        if(curSum == target) {
+            res.add(new ArrayList<>(cur));
             return;
         }
-        // if(curSum + candidates[i] <= target){
-            curList.add(candidates[i]);
-            helper(candidates, target, curList, curSum+candidates[i], i);
-            curList.remove(curList.size()-1);
-        // }else{
-            helper(candidates, target, curList, curSum, i+1);
-        // }
+        if(nums[i]+curSum <= target){
+            cur.add(nums[i]);
+            backtrack(nums, cur, curSum+nums[i], target, i);
+            cur.remove(cur.size()-1);
+        }
+        backtrack(nums, cur, curSum, target, i-1);
     }
-
     public List<List<Integer>> combinationSum(int[] candidates, int target) {
-        helper(candidates, target, new ArrayList<>(), 0, 0);
+        res = new ArrayList<>();
+        backtrack(candidates, new ArrayList<>(), 0, target, candidates.length-1);
         return res;
     }
 }
