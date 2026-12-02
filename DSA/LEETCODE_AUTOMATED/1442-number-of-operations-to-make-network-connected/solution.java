@@ -1,34 +1,31 @@
 class Solution {
-    public int[] rank;
     public int[] parent;
-    public int find(int x){
-        if(parent[x] == x) return x;
-        return parent[x] = find(parent[x]);
+    public void dsu(int n){
+        parent = new int[n];
+        for(int i=0; i<n; i++)
+            parent[i] = i;
     }
-    public boolean union(int a, int b){
-        int pa = find(a), pb = find(b);
-        if(pa == pb) return false;
-        if(rank[pa] >= rank[pb]){
-            parent[pb] = pa;
-            rank[pa]++;
-        }else if(rank[pa] < rank[pb]){
-            parent[pa] = pb;
-            rank[pb]++;
-        }
+    public int find(int x){
+        if(parent[x] != x)
+            parent[x] = find(parent[x]);
+        return parent[x];
+    }
+    public boolean union(int x, int y){
+        int rootX = find(x), rootY = find(y);
+        if(rootX == rootY) return false;
+        parent[rootX] = rootY;
         return true;
     }
     public int makeConnected(int n, int[][] connections) {
-        int cables = connections.length;
-        if(cables < n-1) return -1;
-        rank = new int[n];
-        parent = new int[n];
-        for(int i=0; i<n; i++) parent[i] = i;
-        cables = n;
-        for(int con[]: connections){
-            if(union(con[0], con[1])){
-                cables-=1;
-            }
+        int m = connections.length;
+        if(n-1 > m) return -1; // not enough cabels
+        dsu(n);
+        int req = n;
+        for(int[] con: connections){
+            int rootX = find(con[0]), rootY = find(con[1]);
+            if(union(con[0], con[1]))
+                req -= 1;
         }
-        return cables-1;
+        return req-1;
     }
 }
